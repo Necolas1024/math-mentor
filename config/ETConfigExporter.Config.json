@@ -1,0 +1,32 @@
+﻿{
+  "Proto2CS_ProtoDir": "../Assets/Config/Proto",
+  "ClientMessagePath": "../Assets/Scripts/Model/Generate/Client/Message/",
+  "ServerMessagePath": "../Assets/Scripts/Model/Generate/Server/Message/",
+  "ClientServerMessagePath": "../Assets/Scripts/Model/Generate/ClientServer/Message/",
+
+  "ExcelDir": "./Excels/",
+
+  "ClientClassDir": "../Assets/Scripts/Model/Generate/Client/Config",
+  "ServerClassDir": "../Assets/Scripts/Model/Generate/Server/Config",
+  "SharedClassDir": "../Assets/Scripts/Model/Generate/Share/Config",
+
+
+
+  "ClientProtoDir": "../Assets/Bundles/Config",
+
+  "JsonDir": "../../Config/Json/{0}/{1}",
+  "ServerProtoDir": "../../Config/Excel/{0}/{1}",
+ "NumericTypeDir": "../Assets/Scripts/Model/Share/Module/Numeric",
+  
+  "TSDir": "../assets/Source/Generate/Config",
+  "TSBinDir": "../assets/Source/Generate/Config/Bin",
+   
+   
+  "GODir": "../internal/config",
+  "GOBinDir": "../config/bin",
+  
+
+  "ExcelExportType": "GO"
+
+
+}

@@ -1,0 +1,34 @@
+syntax = "proto3";
+package pb;
+option go_package = "/pb";
+import "msg_common.proto";
+
+// 排行榜单条记录
+message RankItem {
+    int64 playerId =1;
+    string nick =2;
+    int64 score =3;
+    int32 rankNo =4; //名次
+}
+
+// 获取排行榜 请求
+message GetRankListReq{
+    int32 rankType =1; //排行榜类型，1积分榜
+    PageReq page =2;
+}
+message GetRankListResp{
+    CommonResp resp =1;
+    PageResp page =2;
+    repeated RankItem list =3;
+}
+
+// 查询自己的排行
+message GetMyRankReq{
+    int64 playerId =1;
+    int32 rankType =2;
+}
+message GetMyRankResp{
+    CommonResp resp =1;
+    int32 rankNo =2;
+    int64 score =3;
+}

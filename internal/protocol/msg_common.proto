@@ -1,0 +1,32 @@
+syntax = "proto3";
+package pb;
+option go_package = "/pb";
+
+// 通用返回结构，所有对外消息统一携带
+message CommonResp {
+    int32 code = 1;         // 错误码，0成功
+    string msg = 2;         // 错误描述
+}
+
+// 错误码常量注释（代码里在go层维护，proto仅注释）
+// 0: SUCCESS 成功
+// 10001: PLAYER_NOT_EXIST 玩家不存在
+// 10002: PASSWORD_ERR 密码错误
+// 10003: PLAYER_ALREADY_EXIST 玩家已注册
+// 10004: TOKEN_INVALID token无效
+// 20001: BAG_ITEM_NOT_EXIST 物品不存在
+// 20002: BAG_ITEM_NOT_ENOUGH 物品数量不足
+// 30001: RANK_DATA_EMPTY 排行榜暂无数据
+
+// 分页通用请求
+message PageReq {
+    int32 page = 1;
+    int32 pageSize = 2;
+}
+
+// 分页通用返回
+message PageResp {
+    int32 page = 1;
+    int32 pageSize = 2;
+    int64 total = 3;
+}

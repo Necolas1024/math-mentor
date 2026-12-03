@@ -1,0 +1,44 @@
+syntax = "proto3";
+package pb;
+option go_package = "/pb";
+import "msg_player.proto";
+
+// ========== 集群内部跨节点通信协议 Master / Center / Gate / Game 之间 ==========
+
+// Gate向Center查询玩家登录校验
+message InternalPlayerLoginCheckReq {
+    int64 playerId =1;
+    string token =2;
+}
+message InternalPlayerLoginCheckResp {
+    bool ok =1;
+    Player playerData =2;
+}
+
+// 玩家上线通知：Gate通知Center注册玩家路由
+message InternalPlayerOnlineNotify{
+    int64 playerId =1;
+    int64 gateId =2;
+    int64 gameId =3;
+}
+
+// 玩家下线通知
+message InternalPlayerOfflineNotify{
+    int64 playerId =1;
+}
+
+// 跨节点请求转发通用包裹（cherry集群消息转发）
+message InternalMsgWrap {
+    int64 playerId =1;
+    uint32 msgId =2;
+    bytes body =3;
+}
+
+// ========== 排行榜模块内部 RPC 消息 ==========
+
+// 玩家分数更新请求（Game → Center）
+message RankScoreUpdateReq {
+    int64 playerId =1;
+    string nick =2;
+    int64 score =3;
+}

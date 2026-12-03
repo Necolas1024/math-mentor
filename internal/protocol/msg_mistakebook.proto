@@ -1,0 +1,130 @@
+// internal/protocol/msg_mistakebook.proto
+//
+// 错题管理模块（MistakeBook）协议定义。
+// 风格严格对齐 msg_dialogue.proto / msg_study_profile.proto：
+//   - syntax = proto3；option go_package = "/pb"；package pb；
+//   - 属性名 snake_case 小写开头；枚举值大写开头且首值为 _NONE = 0；
+//   - 新增枚举 / 消息后，执行 build_go_protocol.bat 重新生成 internal/pb/。
+
+syntax = "proto3";
+option go_package = "/pb";
+package pb;
+
+// ====== 错题枚举 ======
+
+// 错题标签（5 类固定标签，与 design doc 对齐）
+enum MistakeBookTag {
+  MBT_NONE = 0;             // 未使用
+  MBT_CONCEPT_UNCLEAR = 1;  // 概念不清
+  MBT_WRONG_FORMULA = 2;    // 公式记错
+  MBT_MISREAD = 3;          // 审题失误
+  MBT_CALCULATION = 4;      // 计算错误
+  MBT_MODEL_UNKNOWN = 5;    // 题型模型不会
+}
+
+// 学科（可选）
+enum MistakeBookSubject {
+  MBS_NONE = 0;      // 未使用
+  MBS_MATH = 1;      // 数学
+  MBS_PHYSICS = 2;   // 物理
+  MBS_CHEMISTRY = 3; // 化学
+}
+
+// 统计范围
+enum MistakeBookStatScope {
+  MBSS_NONE = 0;
+  MBSS_USER = 1;    // 单用户（uid 由框架自动注入）
+  MBSS_GLOBAL = 2;  // 全局（后台触发）
+}
+
+// ====== 结构体 ======
+
+// 单条错题
+message MistakeBook {
+  string mistake_id = 1;                      // 错题唯一ID
+  int64 uid = 2;                             // 用户uid
+  string question_content = 3;               // 错题原题
+  string user_answer = 4;                    // 用户作答（可空）
+  string ai_analysis = 5;                    // AI 解析内容
+  repeated MistakeBookTag mistake_tags = 6;          // 错题标签（5类固定）
+  repeated string knowledge_tags = 7;         // 关联知识点标签
+  string related_dialogue_id = 8;             // 关联对话消息ID（可空）
+  string related_session_id = 9;              // 关联会话ID（可空）
+  MistakeBookSubject subject = 10;            // 学科
+  int64 create_time = 11;                     // 创建毫秒时间戳
+}
+
+// 单用户错题标签分布统计
+message MistakeBookTagStat {
+  map<int32, int64> tag_counts = 1; // 错题标签枚举值 -> 错题数量
+  int64 total = 2;                  // 错题总数
+}
+
+// ====== 7.1 从对话题目加入错题本 ======
+
+message MistakeBookAddFromDialogueRequest {
+  string related_dialogue_id = 1;                  // 关联对话消息ID（必填）
+  string user_answer = 2;                           // 用户作答（可空）
+  repeated MistakeBookTag mistake_tags = 3;         // 用户校正后的标签（可空，空则系统自动打标）
+  repeated string knowledge_tags = 4;               // 关联知识点标签（可空）
+  MistakeBookSubject subject = 5;                   // 学科（可选）
+}
+
+message MistakeBookAddFromDialogueResponse {
+  MistakeBook mistake_book = 1; // 写入的错题详情
+}
+
+// ====== 7.2 错题列表（分页 + 标签筛选）======
+
+message MistakeBookListRequest {
+  repeated MistakeBookTag filter_tags = 1; // 按标签筛选（可空，空=全部）；命中任一即返回
+  int32 offset = 2;
+  int32 limit = 3;
+}
+
+message MistakeBookListResponse {
+  int64 total = 1;
+  repeated MistakeBook mistake_books = 2;
+}
+
+// ====== 7.3 错题详情 ======
+
+message MistakeBookDetailRequest {
+  string mistake_id = 1;
+}
+
+message MistakeBookDetailResponse {
+  MistakeBook mistake_book = 1;
+}
+
+// ====== 7.4 删除错题（软删除）======
+
+message MistakeBookDeleteRequest {
+  string mistake_id = 1;
+}
+
+message MistakeBookDeleteResponse {
+  // 空 = 成功
+}
+
+// ====== 7.5 校正错题标签 ======
+
+message MistakeBookTagUpdateRequest {
+  string mistake_id = 1;
+  repeated MistakeBookTag mistake_tags = 2;  // 校正后的错题标签
+  repeated string knowledge_tags = 3;        // 校正后的知识点标签（可空）
+}
+
+message MistakeBookTagUpdateResponse {
+  MistakeBook mistake_book = 1;
+}
+
+// ====== 7.6 标签分布统计 ======
+
+message MistakeBookStatSummaryRequest {
+  MistakeBookStatScope scope = 1; // user / global
+}
+
+message MistakeBookStatSummaryResponse {
+  MistakeBookTagStat stat = 1;
+}

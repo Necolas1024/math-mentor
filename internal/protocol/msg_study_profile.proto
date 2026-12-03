@@ -1,0 +1,110 @@
+syntax = "proto3";
+option go_package = "/pb";
+package pb;
+
+// ====== 学情画像枚举 ======
+
+enum StudyGrade {
+  SG_None = 0;
+  SG_Senior1 = 1; // 高一
+  SG_Senior2 = 2; // 高二
+  SG_Senior3 = 3; // 高三
+}
+
+enum StudyStage {
+  SS_None = 0;
+  SS_NewLearn = 1; // 新课学习
+  SS_FirstReview = 2; // 一轮复习
+  SS_SecondReview = 3; // 二轮复习
+  SS_Sprint = 4; // 冲刺刷题
+}
+
+enum ScoreLevel {
+  SL_None = 0;
+  SL_Below60 = 1; // 60以下
+  SL_60To90 = 2; // 60-90
+  SL_90To120 = 3; // 90-120
+  SL_120To150 = 4; // 120-150
+}
+
+enum MasteryLevel {
+  ML_None = 0;
+  ML_Weak = 1; // 薄弱
+  ML_Normal = 2; // 一般
+  ML_Skilled = 3; // 熟练
+}
+
+// ====== 问卷原始数据（提交入参）=======
+// 注：请求和响应统一使用 Proto 枚举类型，保持 API 一致
+// Go handler 层负责把 pb 枚举转成 string 传给 calculator（calculator 的 RawQuestionnaireData 用 string 做归一化）
+
+message RawModuleQuestionnaire {
+  string moduleName = 1;
+  MasteryLevel masteryLevel = 2; // ← 枚举
+  repeated string painPoints = 3;
+}
+
+message StudyProfileSubmitRequest {
+  StudyGrade grade = 1; // ← 枚举
+  StudyStage studyStage = 2; // ← 枚举
+  ScoreLevel scoreLevel = 3; // ← 枚举
+  repeated string globalPainPoints = 4;
+  repeated RawModuleQuestionnaire modules = 5;
+}
+
+// ====== 学情画像查询响应 ======
+
+message ModuleProfile {
+  string moduleName = 1;
+  MasteryLevel masteryLevel = 2;
+  repeated string painPoints = 3;
+}
+
+message StudyProfile {
+  int64 uid = 1;
+  StudyGrade grade = 2;
+  StudyStage studyStage = 3;
+  ScoreLevel scoreLevel = 4;
+  repeated string globalPainPoints = 5;
+  repeated ModuleProfile moduleList = 6;
+  int64 createTime = 7;
+  int64 updateTime = 8;
+}
+
+// ====== 接口请求/响应 ======
+
+// 7.1 学情状态查询
+message StudyProfileStatusRequest {
+  // 空即可，UID 由 session.Uid 自动注入
+}
+
+message StudyProfileStatusResponse {
+  bool hasSubmitted = 1; // 是否已填写问卷
+}
+
+// 7.2 问卷提交
+message StudyProfileSubmitResponse {
+  StudyProfile profile = 1; // 返回生成的画像
+}
+
+// 7.3 学情画像查询
+message StudyProfileGetRequest {
+  // 空即可，UID 由 session.Uid 自动注入
+}
+
+message StudyProfileGetResponse {
+  StudyProfile profile = 1;
+}
+
+// 7.4 学情数据更新（预留）
+message StudyProfileUpdateRequest {
+  StudyGrade grade = 1; // ← 枚举
+  StudyStage studyStage = 2; // ← 枚举
+  ScoreLevel scoreLevel = 3; // ← 枚举
+  repeated string globalPainPoints = 4;
+  repeated RawModuleQuestionnaire modules = 5;
+}
+
+message StudyProfileUpdateResponse {
+  StudyProfile profile = 1;
+}

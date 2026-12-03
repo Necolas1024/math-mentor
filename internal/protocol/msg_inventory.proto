@@ -1,0 +1,139 @@
+syntax = "proto3";
+package pb;
+option go_package = "/pb";
+import "msg_common.proto";
+
+// 背包操作类型，用于InventoryChangeNotify，区分本次变更来源
+enum InventoryOperateType {
+    OPERATE_UNKNOWN = 0;          // 未知
+    OPERATE_ADD = 1;              // 添加道具
+    OPERATE_USE = 2;              // 使用道具
+    OPERATE_DISCARD = 3;          // 丢弃道具(玩家主动删除)
+    OPERATE_EXPIRE_DEL = 4;       // 过期自动删除
+    OPERATE_LOCK = 5;             // 锁定/解锁
+}
+
+// 【客户端专用】产出道具信息，用于合成、兑换返回结果，不含内部流水字段
+message ItemOutputInfo {
+    int32 itemCfgID = 1;
+    int32 num = 2;
+}
+
+// 背包物品结构
+message InventoryItem {
+    int64 itemID = 1;       // 物品实例唯一ID
+    int32 itemCfgID = 2;    // 物品配置ID
+    int32 num = 3;          // 堆叠数量
+    int64 createTime = 4;   // 创建时间戳(毫秒)
+    bool locked = 5;        // 是否锁定
+    int64 expireTime = 6;   // 过期时间(毫秒)，0=永不过期
+    int32 itemType = 7;     // 物品类型，由配置表定义：装备/消耗品/材料/碎片等
+    // extra：子message序列化二进制，子消息首字段必须为int32 version；无扩展数据时为空bytes，禁止nil
+    bytes extra = 8;
+}
+
+//==================== 客户端上行协议 ====================
+
+// 获取背包列表
+message GetInventoryListReq {
+}
+message GetInventoryListResp {
+    CommonResp resp = 1;
+    repeated InventoryItem items = 2;
+}
+
+// 使用物品，按实例ID使用
+message UseItemReq {
+    int64 itemID = 1;
+    int32 useNum = 2;
+}
+message UseItemResp {
+    CommonResp resp = 1;
+    repeated int64 consumedItemIDs = 2; // 本次消耗的实例ID，用于兜底校验、埋点
+}
+
+// 按配置ID批量使用道具
+// 业务约定：自动遍历背包内该cfgID所有实例，跳过locked锁定道具，优先消耗expireTime更早的道具；数量不足则整体失败，不部分消耗
+message UseItemByCfgReq {
+    int32 itemCfgID = 1;
+    int32 useNum = 2;
+}
+message UseItemByCfgResp {
+    CommonResp resp = 1;
+    repeated int64 consumedItemIDs = 2;
+}
+
+// 丢弃道具，玩家主动删除道具；支持部分数量丢弃
+message DiscardItemReq {
+    int64 itemID = 1;
+    int32 num = 2;
+}
+message DiscardItemResp {
+    CommonResp resp = 1;
+    repeated int64 consumedItemIDs = 2; // 本次丢弃的实例ID，用于埋点
+}
+
+// 锁定/解锁物品
+message LockItemReq {
+    int64 itemID = 1;
+    bool locked = 2;
+}
+message LockItemResp {
+    CommonResp resp = 1;
+}
+
+// 查询背包内某配置物品总数量
+message GetItemCountByCfgReq {
+    int32 itemCfgID = 1;
+}
+message GetItemCountByCfgResp {
+    CommonResp resp = 1;
+    int32 totalNum = 2;
+}
+
+// 物品拆分，splitNum 为拆分出去的数量，必须小于源物品当前num
+message SplitItemReq {
+    int64 srcItemID = 1;
+    int32 splitNum = 2;
+}
+message SplitItemResp {
+    CommonResp resp = 1;
+    repeated InventoryItem newItems = 2;
+}
+ 
+
+// 请求扩容背包最大格子数量（付费/道具解锁格子）
+message ExpandInventorySlotReq {
+}
+message ExpandInventorySlotResp {
+    CommonResp resp = 1;
+    int32 newMaxSlot = 2;
+}
+
+// 碎片合成
+message ComposeItemReq {
+    int32 targetItemCfgID = 1;
+    int32 composeCount = 2;
+}
+message ComposeItemResp {
+    CommonResp resp = 1;
+    repeated ItemOutputInfo outputList = 2;
+}
+
+// 道具兑换
+message ExchangeItemReq {
+    int32 exchangeID = 1;
+}
+message ExchangeItemResp {
+    CommonResp resp = 1;
+    repeated ItemOutputInfo outputList = 2;
+}
+
+//==================== 服务端推送 ====================
+// 背包变更通知
+// addItems：本次新创建的itemID，背包之前不存在；updateItems：已存在itemID，更新数量/锁定/extra；同一个itemID不会同时出现在两个列表
+message InventoryChangeNotify {
+    repeated InventoryItem updateItems = 1;
+    repeated int64 delItemIDs = 2;
+    InventoryOperateType operateType = 3;
+}

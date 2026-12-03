@@ -1,0 +1,14 @@
+# ========== GitHub Linguist 语言统计配置 ==========
+# 标记第三方依赖目录，不计入语言统计
+config/** linguist-vendored=true
+node_modules/** linguist-vendored=true
+nodes/web/** linguist-vendored=true
+dist/** linguist-vendored=true
+build/** linguist-vendored=true
+
+# 标记自动生成的文件，不参与统计
+*.min.js linguist-generated=true
+*.generated.cs linguist-generated=true
+*.pb.go linguist-generated=true
+
+* linguist-language=Go

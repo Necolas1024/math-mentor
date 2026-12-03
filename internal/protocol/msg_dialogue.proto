@@ -1,0 +1,134 @@
+// internal/protocol/msg_dialogue.proto
+
+syntax = "proto3";
+option go_package = "/pb";
+package pb;
+
+// ====== 对话枚举 ======
+
+// 会话状态
+enum DialogueSessionStatus {
+  SS_NONE = 0; // 未使用
+  SS_NORMAL = 1; // 正常
+  SS_ARCHIVED = 2; // 已归档
+  SS_CLEARED = 3; // 已清空消息
+}
+
+// 消息发送方
+enum DialogueSenderType {
+  DST_NONE = 0; // 未使用
+  DST_USER = 1; // 用户
+  DST_AI = 2; // AI 智能体
+}
+
+// 问题类型
+enum DialogueQuestionType {
+  DQT_NONE = 0; // 未使用
+  DQT_KNOWLEDGE = 1; // 知识点提问
+  DQT_EXERCISE = 2; // 题目/搜题提问
+}
+
+// 消息执行状态
+enum DialogueMsgStatus {
+  DMS_NONE = 0; // 未使用
+  DMS_SUCCESS = 1; // 正常问答
+  DMS_FAILED = 2; // AI 调用失败/超时
+}
+
+// ====== 结构体 ======
+
+// 会话概要（列表用，轻量）
+message DialogueSession {
+  string session_id = 1;
+  string session_title = 2;
+  DialogueSessionStatus status = 3;
+  int64 create_time = 4;
+  int64 update_time = 5;
+}
+
+// 消息明细（会话内历史 + 提问返回用）
+message DialogueMsg {
+  string msg_id = 1;
+  string session_id = 2;
+  int64 msg_seq = 3;
+  DialogueSenderType sender_type = 4;
+  DialogueQuestionType question_type = 5;
+  string user_content = 6;
+  repeated string user_image_urls = 7;
+  string ai_answer = 8;
+  string related_error_id = 9;
+  DialogueMsgStatus msg_status = 10;
+  int64 create_time = 11;
+}
+
+// ====== 7.1 创建会话 ======
+
+message DialogueSessionCreateRequest {
+  string session_title = 1; // 可选
+}
+
+message DialogueSessionCreateResponse {
+  DialogueSession session = 1;
+}
+
+// ====== 7.2 提交提问 ======
+
+message DialogueQuestionSubmitRequest {
+  string session_id = 1; // 空 = 新建会话
+  string user_content = 2;
+  repeated string user_image_urls = 3;
+  DialogueQuestionType question_type = 4;
+  string related_error_id = 5;
+}
+
+message DialogueQuestionSubmitResponse {
+  string session_id = 1; // 实际使用的会话ID（新建/已有）
+  DialogueMsg user_msg = 2; // 用户消息
+  DialogueMsg ai_msg = 3; // AI 回答消息（AI 失败时 msg_status=DMS_FAILED，ai_answer 为空）
+}
+
+// ====== 7.3 会话列表分页 ======
+
+message DialogueSessionListRequest {
+  int32 offset = 1;
+  int32 limit = 2;
+}
+
+message DialogueSessionListResponse {
+  int64 total = 1; // 总会话数
+  repeated DialogueSession sessions = 2;
+}
+
+// ====== 7.4 会话内消息分页 ======
+
+message DialogueMsgListRequest {
+  string session_id = 1;
+  int32 offset = 2;
+  int32 limit = 3;
+}
+
+message DialogueMsgListResponse {
+  int64 total = 1; // 总消息数（不含软删除）
+  repeated DialogueMsg msgs = 2;
+}
+
+// ====== 7.5 删除单条消息 ======
+
+message DialogueMsgDeleteRequest {
+  string session_id = 1;
+  string msg_id = 2;
+}
+
+message DialogueMsgDeleteResponse {
+  // 空 = 成功即可
+}
+
+// ====== 7.6 清空会话 ======
+
+message DialogueSessionClearRequest {
+  string session_id = 1;
+}
+
+message DialogueSessionClearResponse {
+  // 空 = 成功即可
+}

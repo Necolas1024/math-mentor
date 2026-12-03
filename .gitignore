@@ -1,0 +1,55 @@
+# ========== Go 编译产物 ==========
+*.exe
+*.out
+*.app
+*.cover
+*.coverprofile
+*.pprof
+/vendor/
+
+# ========== VSCode 编辑器文件 ==========
+.vs/
+.vscode/
+
+# ========== WorkBuddy 本地缓存目录 ==========
+.workbuddy/
+
+# ========== 操作系统生成文件 ==========
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+# Mac
+.DS_Store
+.AppleDouble
+.LSOverride
+# Linux
+*~
+
+# ========== 日志、临时文件、数据库 ==========
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*.db
+*.sqlite
+tmp/
+temp/
+cache/
+backup/
+
+# ========== 其他项目产物 ==========
+.golangci.yml.cache
+*.zip
+*.tar
+*.gz
+# 环境变量（密钥、本地配置）
+.env
+.env.local
+.env.*.local
+
+
+#其他 
+_prompts/
+node_modules/
